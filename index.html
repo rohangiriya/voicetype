@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0f">
+    <meta name="description" content="Voice to text with perfect punctuation, powered by Gemini AI">
+    <title>VoiceType</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header>
+            <h1>VoiceType</h1>
+            <div class="header-actions">
+                <button id="historyBtn" class="icon-btn" aria-label="History">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </button>
+                <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main>
+            <!-- Idle State -->
+            <div id="idleState" class="state active">
+                <div class="hero-text">
+                    <p>Tap the mic and speak naturally.</p>
+                    <p class="sub">Punctuation, capitalization & hyphens — handled automatically.</p>
+                </div>
+                <button id="recordBtn" class="record-btn" aria-label="Start recording">
+                    <div class="record-btn-inner">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                        </svg>
+                    </div>
+                    <div class="record-btn-ring"></div>
+                </button>
+                <p class="hint">Up to 5 minutes</p>
+                <div id="providerBadge" class="provider-badge"></div>
+            </div>
+
+            <!-- Recording State -->
+            <div id="recordingState" class="state">
+                <div class="recording-indicator">
+                    <span class="recording-dot"></span>
+                    <span class="recording-label">Recording</span>
+                </div>
+                <div id="timer" class="timer">0:00</div>
+                <div id="waveform" class="waveform">
+                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                </div>
+                <button id="stopBtn" class="stop-btn" aria-label="Stop recording">
+                    <div class="stop-icon"></div>
+                </button>
+                <p class="hint">Tap to stop</p>
+            </div>
+
+            <!-- Processing State -->
+            <div id="processingState" class="state">
+                <div class="spinner"></div>
+                <p class="processing-text">Transcribing your voice...</p>
+                <p class="sub">Adding punctuation & formatting</p>
+            </div>
+
+            <!-- Result State -->
+            <div id="resultState" class="state">
+                <div class="result-container">
+                    <div id="resultText" class="result-text" contenteditable="true"></div>
+                </div>
+                <div id="wordCount" class="word-count"></div>
+                <div class="result-actions">
+                    <button id="copyBtn" class="action-btn primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                        </svg>
+                        <span>Copy</span>
+                    </button>
+                    <button id="shareBtn" class="action-btn secondary" style="display:none">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/>
+                            <polyline points="16 6 12 2 8 6"/>
+                            <line x1="12" y1="2" x2="12" y2="15"/>
+                        </svg>
+                        <span>Share</span>
+                    </button>
+                    <button id="newRecordingBtn" class="action-btn secondary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                        </svg>
+                        <span>New</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="state">
+                <div class="error-icon">!</div>
+                <p id="errorMessage" class="error-text"></p>
+                <div class="error-actions">
+                    <button id="retryBtn" class="action-btn primary">Retry</button>
+                    <button id="errorNewBtn" class="action-btn secondary">New Recording</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Settings Panel -->
+        <div id="settingsOverlay" class="settings-overlay">
+            <div class="settings-panel">
+                <div class="settings-header">
+                    <h2>Settings</h2>
+                    <button id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="settings-body">
+                    <!-- Provider Toggle -->
+                    <label class="field-label">Transcription Provider</label>
+                    <div class="provider-toggle">
+                        <button id="providerGemini" class="provider-btn active">Gemini</button>
+                        <button id="providerOpenai" class="provider-btn">OpenAI</button>
+                    </div>
+
+                    <!-- Gemini Key -->
+                    <div id="geminiKeyGroup">
+                        <label for="apiKeyInput" class="field-label">Gemini API Key</label>
+                        <div class="input-group">
+                            <input type="password" id="apiKeyInput" placeholder="Paste your API key here" autocomplete="off">
+                            <button id="toggleKeyVisibility" class="icon-btn small" aria-label="Toggle visibility">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="field-hint">Get your free key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></p>
+                    </div>
+
+                    <!-- OpenAI Key -->
+                    <div id="openaiKeyGroup" style="display:none">
+                        <label for="openaiKeyInput" class="field-label">OpenAI API Key</label>
+                        <div class="input-group">
+                            <input type="password" id="openaiKeyInput" placeholder="Paste your API key here" autocomplete="off">
+                            <button id="toggleOpenaiKeyVisibility" class="icon-btn small" aria-label="Toggle visibility">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="field-hint">Get your key from <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI Platform</a></p>
+                    </div>
+
+                    <button id="saveSettingsBtn" class="action-btn primary full-width">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Panel -->
+        <div id="historyOverlay" class="settings-overlay">
+            <div class="settings-panel history-panel">
+                <div class="settings-header">
+                    <h2>History</h2>
+                    <div class="header-actions">
+                        <button id="clearHistoryBtn" class="icon-btn small" aria-label="Clear history">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                            </svg>
+                        </button>
+                        <button id="closeHistoryBtn" class="icon-btn" aria-label="Close history">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </div>
+
+        <!-- Install Banner -->
+        <div id="installBanner" class="install-banner">
+            <span>Install VoiceType for quick access</span>
+            <div class="install-actions">
+                <button id="installBtn" class="action-btn primary small-btn">Install</button>
+                <button id="dismissInstallBtn" class="icon-btn small" aria-label="Dismiss">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
